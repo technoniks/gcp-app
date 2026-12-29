@@ -121,6 +121,42 @@
             background: #f7f8fb;
         }
 
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            min-width: 58px;
+            min-height: 44px;
+        }
+
+        .typing-indicator span {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #85899b;
+            animation: typing 1.1s ease-in-out infinite;
+        }
+
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 150ms;
+        }
+
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 300ms;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                opacity: 0.45;
+                transform: translateY(0);
+            }
+
+            30% {
+                opacity: 1;
+                transform: translateY(-4px);
+            }
+        }
+
         .composer {
             display: grid;
             grid-template-columns: minmax(140px, 0.7fr) minmax(0, 1.6fr) auto;
@@ -181,6 +217,12 @@
         button:disabled {
             cursor: wait;
             opacity: 0.65;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .typing-indicator span {
+                animation: none;
+            }
         }
 
         .status {
@@ -272,6 +314,23 @@
             conversation.scrollTop = conversation.scrollHeight;
         }
 
+        function addTypingIndicator() {
+            const indicator = document.createElement("div");
+            indicator.className = "message assistant typing-indicator";
+            indicator.setAttribute("role", "status");
+            indicator.setAttribute("aria-label", "Assistant is responding");
+
+            for (let index = 0; index < 3; index += 1) {
+                const dot = document.createElement("span");
+                dot.setAttribute("aria-hidden", "true");
+                indicator.append(dot);
+            }
+
+            conversation.append(indicator);
+            conversation.scrollTop = conversation.scrollHeight;
+            return indicator;
+        }
+
         form.addEventListener("submit", async (event) => {
             event.preventDefault();
             const userName = nameInput.value.trim();
@@ -288,6 +347,9 @@
             messageInput.value = "";
             status.textContent = "";
             sendButton.disabled = true;
+            sendButton.textContent = "Sending...";
+            conversation.setAttribute("aria-busy", "true");
+            const typingIndicator = addTypingIndicator();
 
             try {
                 const response = await fetch("/chat", {
@@ -309,7 +371,10 @@
             } catch (error) {
                 status.textContent = error.message || "Unable to reach the assistant. Please try again.";
             } finally {
+                typingIndicator.remove();
+                conversation.setAttribute("aria-busy", "false");
                 sendButton.disabled = false;
+                sendButton.textContent = "Send";
                 messageInput.focus();
             }
         });
