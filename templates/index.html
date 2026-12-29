@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flash Chat</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: #20243a;
+            background: #f3f5fb;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            background:
+                radial-gradient(ellipse at 12% 10%, #e0e8ff 0, transparent 38%),
+                radial-gradient(ellipse at 90% 90%, #e9e2ff 0, transparent 35%),
+                #f7f8fc;
+        }
+
+        .chat-card {
+            width: min(100%, 720px);
+            min-height: min(680px, calc(100vh - 48px));
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid #e8eaf2;
+            border-radius: 24px;
+            background: #fff;
+            box-shadow: 0 24px 70px rgb(34 45 90 / 12%);
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 24px 28px;
+            border-bottom: 1px solid #eef0f5;
+        }
+
+        .logo {
+            width: 44px;
+            height: 44px;
+            display: grid;
+            flex: 0 0 auto;
+            place-items: center;
+            border-radius: 14px;
+            color: white;
+            background: linear-gradient(145deg, #5865ed, #9163ec);
+            font-size: 19px;
+            font-weight: 750;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 19px;
+            letter-spacing: -0.03em;
+        }
+
+        .subtitle {
+            margin: 4px 0 0;
+            color: #85899b;
+            font-size: 13px;
+        }
+
+        .conversation {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            padding: 26px 28px;
+        }
+
+        .welcome {
+            margin: auto;
+            max-width: 360px;
+            color: #85899b;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .welcome strong {
+            display: block;
+            margin-bottom: 6px;
+            color: #30354c;
+            font-size: 17px;
+        }
+
+        .message {
+            max-width: min(82%, 500px);
+            padding: 12px 15px;
+            border-radius: 17px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+            color: white;
+            background: #625fe8;
+        }
+
+        .message.assistant {
+            align-self: flex-start;
+            border: 1px solid #eef0f5;
+            border-bottom-left-radius: 5px;
+            color: #30354c;
+            background: #f7f8fb;
+        }
+
+        .composer {
+            display: grid;
+            grid-template-columns: minmax(140px, 0.7fr) minmax(0, 1.6fr) auto;
+            align-items: end;
+            gap: 12px;
+            padding: 20px 24px 24px;
+            border-top: 1px solid #eef0f5;
+            background: #fff;
+        }
+
+        .field {
+            min-width: 0;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            color: #666b80;
+            font-size: 12px;
+            font-weight: 650;
+        }
+
+        input {
+            width: 100%;
+            height: 46px;
+            padding: 0 13px;
+            border: 1px solid #e2e5ee;
+            border-radius: 12px;
+            outline: none;
+            color: #252a40;
+            background: #fff;
+            font: inherit;
+        }
+
+        input:focus {
+            border-color: #7772ed;
+            box-shadow: 0 0 0 3px rgb(98 95 232 / 12%);
+        }
+
+        button {
+            height: 46px;
+            padding: 0 18px;
+            border: 0;
+            border-radius: 12px;
+            color: white;
+            background: #625fe8;
+            font: inherit;
+            font-weight: 650;
+            cursor: pointer;
+            transition: background 150ms ease, transform 150ms ease;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-1px);
+            background: #514eda;
+        }
+
+        button:disabled {
+            cursor: wait;
+            opacity: 0.65;
+        }
+
+        .status {
+            min-height: 20px;
+            padding: 0 24px 10px;
+            color: #b42318;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 0;
+            }
+
+            .chat-card {
+                min-height: 100vh;
+                border: 0;
+                border-radius: 0;
+            }
+
+            .header {
+                padding: 18px 20px;
+            }
+
+            .conversation {
+                padding: 22px 18px;
+            }
+
+            .composer {
+                grid-template-columns: 1fr auto;
+                padding: 16px 18px 20px;
+            }
+
+            .field:first-child {
+                grid-column: 1 / -1;
+            }
+
+            button {
+                align-self: end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="chat-card">
+        <header class="header">
+            <div class="logo" aria-hidden="true">F</div>
+            <div>
+                <h1>Flash Chat</h1>
+                <p class="subtitle">A helpful assistant, powered by Gemini Flash</p>
+            </div>
+        </header>
+
+        <section class="conversation" id="conversation" aria-live="polite" aria-label="Conversation">
+            <p class="welcome" id="welcome">
+                <strong>What can I help you with?</strong>
+                Enter your name and message below to start chatting.
+            </p>
+        </section>
+
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+        <form class="composer" id="chat-form">
+            <div class="field">
+                <label for="user-name">Your name</label>
+                <input id="user-name" name="user_name" autocomplete="name" placeholder="Name" required>
+            </div>
+            <div class="field">
+                <label for="message">Message</label>
+                <input id="message" name="message" placeholder="Ask me anything..." required>
+            </div>
+            <button type="submit" id="send-button">Send</button>
+        </form>
+    </main>
+
+    <script>
+        const form = document.querySelector("#chat-form");
+        const conversation = document.querySelector("#conversation");
+        const welcome = document.querySelector("#welcome");
+        const status = document.querySelector("#status");
+        const sendButton = document.querySelector("#send-button");
+        const nameInput = document.querySelector("#user-name");
+        const messageInput = document.querySelector("#message");
+
+        function addMessage(text, role) {
+            const message = document.createElement("div");
+            message.className = `message ${role}`;
+            message.textContent = text;
+            conversation.append(message);
+            conversation.scrollTop = conversation.scrollHeight;
+        }
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const userName = nameInput.value.trim();
+            const userMessage = messageInput.value.trim();
+            if (!userName || !userMessage) return;
+
+            if (window.location.protocol === "file:") {
+                status.textContent = "Open this page through the Flask app (for example, http://localhost:8080/) to send messages.";
+                return;
+            }
+
+            welcome.hidden = true;
+            addMessage(userMessage, "user");
+            messageInput.value = "";
+            status.textContent = "";
+            sendButton.disabled = true;
+
+            try {
+                const response = await fetch("/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ user_name: userName, message: userMessage }),
+                });
+                const contentType = response.headers.get("content-type") || "";
+                if (!contentType.includes("application/json")) {
+                    if (!response.ok) {
+                        throw new Error(`The chat request was rejected (HTTP ${response.status}). Check the Flask app URL and server access.`);
+                    }
+                    throw new Error("The chat server returned an unexpected response.");
+                }
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || "Unable to send your message.");
+                if (typeof data.reply !== "string") throw new Error("The chat server returned an invalid reply.");
+                addMessage(data.reply, "assistant");
+            } catch (error) {
+                status.textContent = error.message || "Unable to reach the assistant. Please try again.";
+            } finally {
+                sendButton.disabled = false;
+                messageInput.focus();
+            }
+        });
+    </script>
+</body>
+</html>
