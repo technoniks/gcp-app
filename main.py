@@ -28,7 +28,7 @@ def chat():
 
     session_id = session_map.get(user_name)
     if not session_id:
-        session = create_session(user_name)
+        session = create_session(user_name, user_name)
         session_map[user_name] = session.id
         session_id = session.id
 

@@ -18,10 +18,11 @@ runner = Runner(
 def logger(message: str):
     print(f"[LOGGING]: {message}")
 
-def create_session(user_id: str):
+def create_session(user_id: str, user_name: str):
     session = asyncio.run(session_service.create_session(
         app_name=APP_NAME,
         user_id=user_id,
+        state={"user_name": user_name}
     ))
     logger(f"[LOGGING]: {session.id} created.")
     return session
