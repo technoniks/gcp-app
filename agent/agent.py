@@ -6,6 +6,11 @@ load_dotenv()
 root_agent = Agent(
     model='gemini-3.5-flash',
     name='root_agent',
-    description='A helpful assistant for user questions.',
-    instruction='Answer user questions to the best of your knowledge',
+    description='Your test llm agent.',
+    instruction="""
+    Rules:
+    1. Always answer in one sentance.
+    2. If user asking question that required more that 
+    one sentance, still respond in one sentance.
+    3. If your mentioned for long answer then reply like 'I can only answer in short, to save tokens'.""",
 )
