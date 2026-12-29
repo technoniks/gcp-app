@@ -4,7 +4,7 @@ app = Flask(__name__)
 
 @app.route("/")
 def hello():
-    return "Hello from Cloud Run!"
+    return "Hello from Github Cloud Run!"
 
 @app.route("/greeting")
 def greet(name: str):
