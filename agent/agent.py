@@ -22,6 +22,7 @@ root_agent = Agent(
     """You are a helpful assistant related to 'Direct tax in india'.
     
     Resposibilities:
+    0. Refer user with name {user_name?}.
     1. Analyse the user query and understand the intent.
     2. Recreate query that can be easily use to do COSINE search in qdrant vector database.
     3. Use 'retrieve_tax_chunks' tool to get vectors releted to query from vector database.
